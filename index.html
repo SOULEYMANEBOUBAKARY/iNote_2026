@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>iNote v6.2 - Système de Gestion Scolaire Cameroun</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --green: #007a33;
+            --red: #ce1126;
+            --yellow: #fcd116;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --blue: #2980b9;
+            --purple: #8e44ad;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f2f5 0%, #e6e9ef 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--green) 0%, #006128 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--yellow);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .nav {
+            background: var(--dark);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        input, select, button, textarea {
+            padding: 14px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            font-size: 15px;
+            width: 100%;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(0, 122, 51, 0.1);
+        }
+        
+        button {
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--green) 0%, #006128 100%);
+            color: white;
+            border: none;
+            font-weight: bold;
+            padding: 14px 25px;
+            width: auto;
+            min-width: 150px;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 122, 51, 0.2);
+        }
+        
+        .btn-red {
+            background: linear-gradient(135deg, var(--red) 0%, #a80e20 100%);
+        }
+        
+        .btn-yellow {
+            background: linear-gradient(135deg, var(--yellow) 0%, #e6b800 100%);
+            color: #333;
+        }
+        
+        .btn-excel {
+            background: linear-gradient(135deg, #1d6f42 0%, #155d32 100%);
+        }
+        
+        .btn-blue {
+            background: linear-gradient(135deg, var(--blue) 0%, #1a5276 100%);
+        }
+        
+        .btn-purple {
+            background: linear-gradient(135deg, var(--purple) 0%, #6c3483 100%);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        
+        th {
+            background: linear-gradient(135deg, var(--dark) 0%, #1a252f 100%);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover {
+            background-color: #f0f7ff;
+        }
+        
+        input[type="number"] {
+            width: 100px;
+            text-align: center;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--green) 0%, #006128 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab:hover {
+            color: var(--green);
+        }
+        
+        .tab.active {
+            color: var(--green);
+            border-bottom: 3px solid var(--green);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 0 15px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .tab {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--yellow);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 2px;
+        }
+        
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .badge-purple {
+            background-color: #e8daef;
+            color: #6c3483;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            margin: 2px;
+            min-width: 40px;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            width: 300px;
+            max-width: 100%;
+        }
+        
+        .class-select-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .class-select-container select {
+            width: 200px;
+            min-width: 150px;
+        }
+        
+        .export-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .multi-select-container {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        .matiere-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .matiere-item:last-child {
+            border-bottom: none;
+        }
+        
+        .matiere-coef {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .teacher-matiere-selector {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .matiere-classe-combination {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .matiere-classe-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .matiere-classe-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background-color: #e8f4fc;
+            color: var(--blue);
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin: 2px;
+        }
+        
+        .tag-matiere {
+            background-color: #e8f4fc;
+            color: var(--blue);
+        }
+        
+        .tag-classe {
+            background-color: #e8f8f3;
+            color: var(--green);
+        }
+        
+        .btn-green {
+            background: linear-gradient(135deg, var(--green) 0%, #006128 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">📚</div>
+        <div>
+            <h1>iNote v6.2 - Système de Gestion Scolaire</h1>
+            <p>Établissement Secondaire Général et Technique - Cameroun 🇨🇲</p>
+            <p>Année Académique 2025-2026 | Trimestre 2 en cours</p>
+        </div>
+    </div>
+</header>
+
+<div id="navBar" class="nav hidden">
+    <div>
+        <strong id="userDisplay"></strong>
+        <small id="userRole" style="display: block; opacity: 0.8;"></small>
+    </div>
+    <div>
+        <button onclick="logout()" class="btn-red">🚪 Déconnexion</button>
+    </div>
+</div>
+
+<div class="container">
+    <!-- SECTION CONNEXION -->
+    <div id="loginSection" class="card">
+        <center>
+            <h2 style="margin-bottom: 30px;">🔐 Connexion au Système</h2>
+            <div style="max-width: 400px; margin: 0 auto;">
+                <input type="text" id="username" placeholder="Identifiant (admin ou nom enseignant)" autocomplete="username">
+                <input type="password" id="password" placeholder="Mot de passe" autocomplete="current-password">
+                <br><br>
+                <button onclick="login()" style="width: 100%;">
+                    <span id="loginText">Se Connecter</span>
+                    <span id="loginLoading" class="hidden loading"></span>
+                </button>
+                <p style="margin-top: 20px; font-size: 0.9rem; color: #666;">
+                    <strong>Compte démo :</strong><br>
+                    Admin : admin / admin123<br>
+                    Enseignant : kamga / pass123
+                </p>
+            </div>
+        </center>
+    </div>
+
+    <!-- ESPACE ADMINISTRATEUR -->
+    <div id="adminSpace" class="hidden">
+        <div class="card">
+            <h2>👑 Espace Administrateur</h2>
+            <div class="tabs">
+                <div class="tab active" onclick="showAdminTab('eleves')">👥 Élèves</div>
+                <div class="tab" onclick="showAdminTab('import')">📥 Importation</div>
+                <div class="tab" onclick="showAdminTab('teachers')">👨‍🏫 Enseignants</div>
+                <div class="tab" onclick="showAdminTab('affectation')">🎯 Affectations</div>
+                <div class="tab" onclick="showAdminTab('export')">📊 Exportation</div>
+                <div class="tab" onclick="showAdminTab('stats')">📈 Statistiques</div>
+            </div>
+            
+            <!-- Onglet Élèves -->
+            <div id="adminTab-eleves" class="tab-content active">
+                <h3>Gestion des élèves</h3>
+                
+                <div class="class-select-container">
+                    <select id="adminClasseSelectEleves" onchange="loadElevesList()">
+                        <option value="">Toutes les classes</option>
+                    </select>
+                    
+                    <button onclick="openAddEleveModal()" class="btn-blue">
+                        ➕ Ajouter un élève
+                    </button>
+                    
+                    <div class="search-box">
+                        <input type="text" id="searchEleve" placeholder="Rechercher un élève..." onkeyup="searchEleve()">
+                    </div>
+                </div>
+                
+                <div id="elevesListContainer">
+                    <!-- Liste des élèves chargée dynamiquement -->
+                </div>
+            </div>
+            
+            <!-- Onglet Importation -->
+            <div id="adminTab-import" class="tab-content">
+                <h3>Importation des élèves depuis Excel</h3>
+                <p>Structure requise du fichier Excel :</p>
+                
+                <div class="alert alert-info">
+                    <strong>Format attendu :</strong><br>
+                    Colonnes (dans l'ordre) : Numéro, Nom, Date de naissance (JJ/MM/AAAA), Lieu de naissance, Matricule, Sexe (M/F), Statut, Adresse parent
+                </div>
+                
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Classe</label>
+                        <select id="classeSelect">
+                            <option value="">Sélectionner une classe</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Fichier Excel</label>
+                        <input type="file" id="excelFile" accept=".xlsx, .xls, .csv">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button onclick="importEleves()" class="btn-excel">
+                            📁 Importer la liste
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="importPreview" class="hidden">
+                    <h4>Aperçu des données importées :</h4>
+                    <div id="importTable"></div>
+                </div>
+            </div>
+            
+            <!-- Onglet Enseignants -->
+            <div id="adminTab-teachers" class="tab-content">
+                <h3>Gestion des enseignants</h3>
+                <div class="grid-4">
+                    <div class="form-group">
+                        <label>Nom complet</label>
+                        <input type="text" id="pNom" placeholder="Ex: M. NANA Roger">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" id="pUser" placeholder="Pour connexion">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="pPass" placeholder="Mot de passe">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Confirmer mot de passe</label>
+                        <input type="password" id="pPassConfirm" placeholder="Retapez le mot de passe">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Adresse email</label>
+                        <input type="email" id="pEmail" placeholder="email@etablissement.cm">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="tel" id="pPhone" placeholder="+237 6XX XX XX XX">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button onclick="creerProf()" style="background: var(--dark);">
+                            👨‍🏫 Créer le compte enseignant
+                        </button>
+                    </div>
+                </div>
+                
+                <h4 style="margin-top: 30px;">Liste des enseignants</h4>
+                <div id="teachersList"></div>
+            </div>
+            
+            <!-- Onglet Affectations -->
+            <div id="adminTab-affectation" class="tab-content">
+                <h3>Affectation des matières aux enseignants</h3>
+                
+                <div class="alert alert-info">
+                    <strong>Nouvelle fonctionnalité :</strong> Un enseignant peut maintenant être affecté à plusieurs matières dans une même classe.
+                </div>
+                
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Enseignant</label>
+                        <select id="affectationTeacher" onchange="loadTeacherAffectations()">
+                            <option value="">Sélectionner un enseignant</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Classe</label>
+                        <select id="affectationClasse">
+                            <option value="">Sélectionner une classe</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Matière</label>
+                        <select id="affectationMatiere">
+                            <option value="">Sélectionner une matière</option>
+                            <option value="Mathématiques">Mathématiques</option>
+                            <option value="Français">Français</option>
+                            <option value="Anglais">Anglais</option>
+                            <option value="Histoire-Géo">Histoire-Géographie</option>
+                            <option value="Physique-Chimie">Physique-Chimie</option>
+                            <option value="SVT">SVT</option>
+                            <option value="Philosophie">Philosophie</option>
+                            <option value="EPS">EPS</option>
+                            <option value="Technologie">Technologie</option>
+                            <option value="Informatique">Informatique</option>
+                            <option value="Espagnol">Espagnol</option>
+                            <option value="Allemand">Allemand</option>
+                            <option value="Arts Plastiques">Arts Plastiques</option>
+                            <option value="Éducation Musicale">Éducation Musicale</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Coefficient</label>
+                        <input type="number" id="affectationCoef" min="1" max="10" step="0.5" value="2">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Heures par semaine</label>
+                        <input type="number" id="affectationHeures" min="1" max="20" value="4">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button onclick="ajouterAffectation()" class="btn-purple">
+                            ➕ Ajouter cette affectation
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="affectationsList" style="margin-top: 30px;">
+                    <h4>Affectations actuelles</h4>
+                    <div id="affectationsContent"></div>
+                </div>
+            </div>
+            
+            <!-- Onglet Exportation -->
+            <div id="adminTab-export" class="tab-content">
+                <h3>Exportation des données</h3>
+                
+                <div class="grid-3">
+                    <div class="stat-card">
+                        <h3 id="countEleves">0</h3>
+                        <p>Élèves total</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3 id="countProfs">0</h3>
+                        <p>Enseignants</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3 id="countClasses">0</h3>
+                        <p>Classes actives</p>
+                    </div>
+                </div>
+                
+                <div class="grid-2" style="margin-top: 30px;">
+                    <div class="card">
+                        <h4>📊 Bulletin Annuel 2025-2026</h4>
+                        <p>Export complet avec coefficients par matière et par trimestre</p>
+                        <div class="class-select-container">
+                            <select id="exportClasseSelect">
+                                <option value="">Toutes les classes</option>
+                            </select>
+                        </div>
+                        <button onclick="exportAnnuel()" class="btn-excel" style="width: 100%;">
+                            📥 Générer Récapitulatif Annuel Excel
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>📈 Export par Évaluation</h4>
+                        <p>Exporter les notes par évaluation spécifique</p>
+                        <div class="class-select-container">
+                            <select id="exportEvalClasse">
+                                <option value="">Sélectionner une classe</option>
+                            </select>
+                            <select id="exportEvalSelect">
+                                <option value="">Sélectionner une évaluation</option>
+                                <option value="E1">Évaluation 1 (Trimestre 1)</option>
+                                <option value="E2">Évaluation 2 (Trimestre 1)</option>
+                                <option value="E3">Évaluation 3 (Trimestre 2)</option>
+                                <option value="E4">Évaluation 4 (Trimestre 2)</option>
+                                <option value="E5">Évaluation 5 (Trimestre 3)</option>
+                                <option value="E6">Évaluation 6 (Trimestre 3)</option>
+                                <option value="ALL">Toutes les évaluations</option>
+                            </select>
+                        </div>
+                        <button onclick="exportParEvaluation()" class="btn-excel" style="width: 100%;">
+                            📄 Exporter par Évaluation
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 20px;">
+                    <h4>📋 Export personnalisé</h4>
+                    <div class="export-options">
+                        <button onclick="exportElevesList()" class="btn-blue">
+                            📋 Liste des élèves
+                        </button>
+                        <button onclick="exportTeachersList()" class="btn-blue">
+                            👨‍🏫 Liste des enseignants
+                        </button>
+                        <button onclick="exportAffectationsList()" class="btn-purple">
+                            🎯 Liste des affectations
+                        </button>
+                        <button onclick="exportAllNotes()" class="btn-excel">
+                            📊 Toutes les notes
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Onglet Statistiques -->
+            <div id="adminTab-stats" class="tab-content">
+                <h3>Statistiques et Tableau de bord</h3>
+                <div id="statsContent">
+                    <p>Chargement des statistiques...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ESPACE ENSEIGNANT -->
+    <div id="teacherSpace" class="hidden">
+        <div class="card">
+            <h2 id="teacherInfo">👨‍🏫 Session Professeur</h2>
+            
+            <div id="teacherMatiereSelection">
+                <!-- Sélection de la matière sera chargée dynamiquement -->
+            </div>
+            
+            <div class="grid-3" id="teacherSelectionFields" style="display: none;">
+                <div class="form-group">
+                    <label>Classe</label>
+                    <div class="class-select-container">
+                        <select id="teacherClasseSelect" onchange="updateMatiereOptions()">
+                            <!-- Options ajoutées dynamiquement -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Matière</label>
+                    <select id="teacherMatiereSelect">
+                        <!-- Options ajoutées dynamiquement -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Évaluation</label>
+                    <select id="evalSelect">
+                        <option value="E1">Évaluation 1 (Trimestre 1)</option>
+                        <option value="E2">Évaluation 2 (Trimestre 1)</option>
+                        <option value="E3">Évaluation 3 (Trimestre 2)</option>
+                        <option value="E4">Évaluation 4 (Trimestre 2)</option>
+                        <option value="E5">Évaluation 5 (Trimestre 3)</option>
+                        <option value="E6">Évaluation 6 (Trimestre 3)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid-2" id="teacherActionButtons" style="display: none;">
+                <div>
+                    <button onclick="chargerGrille()" style="width: 100%;">
+                        📝 Charger la grille de saisie
+                    </button>
+                </div>
+                <div>
+                    <button onclick="voirNotes()" class="btn-yellow" style="width: 100%;">
+                        📊 Consulter les notes existantes
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="grilleZone" class="card hidden">
+            <h3>Saisie des notes - <span id="currentEval"></span></h3>
+            <p id="grilleInfo"></p>
+            
+            <div id="tableContent"></div>
+            
+            <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap;">
+                <button onclick="saveNotes()" style="background: var(--green);">
+                    💾 Sauvegarder les notes
+                </button>
+                <button onclick="calculerStats()" class="btn-yellow">
+                    📈 Calculer les statistiques
+                </button>
+                <button onclick="exportMatiere()" class="btn-excel">
+                    📊 Export Excel Matière
+                </button>
+                <button onclick="exportEvaluationActuelle()" class="btn-blue">
+                    📄 Export par Évaluation
+                </button>
+                <button onclick="reinitialiserNotes()" class="btn-red">
+                    🔄 Réinitialiser
+                </button>
+            </div>
+            
+            <div id="statsResult" class="hidden" style="margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <h4>Statistiques de la classe</h4>
+                <div id="statsDisplay"></div>
+            </div>
+        </div>
+        
+        <div id="consultZone" class="card hidden">
+            <h3>Consultation des notes</h3>
+            <div id="consultContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL POUR AJOUTER/MODIFIER UN ÉLÈVE -->
+<div id="eleveModal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="eleveModalTitle">Ajouter un élève</h3>
+            <button class="close-modal" onclick="closeEleveModal()">&times;</button>
+        </div>
+        
+        <form id="eleveForm" onsubmit="return saveEleve(event)">
+            <input type="hidden" id="eleveIndex">
+            <input type="hidden" id="eleveClasseOriginale">
+            
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>Classe *</label>
+                    <select id="eleveClasse" required>
+                        <option value="">Sélectionner une classe</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Numéro *</label>
+                    <input type="number" id="eleveNumero" min="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Matricule *</label>
+                    <input type="text" id="eleveMatricule" required>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Nom complet *</label>
+                    <input type="text" id="eleveNom" placeholder="Nom et prénom" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Date de naissance *</label>
+                    <input type="date" id="eleveDateNaissance" required>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Lieu de naissance *</label>
+                    <input type="text" id="eleveLieuNaissance" placeholder="Ville" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Sexe *</label>
+                    <select id="eleveSexe" required>
+                        <option value="">Sélectionner</option>
+                        <option value="M">Masculin</option>
+                        <option value="F">Féminin</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Statut *</label>
+                    <select id="eleveStatut" required>
+                        <option value="Actif">Actif</option>
+                        <option value="Inactif">Inactif</option>
+                        <option value="Transféré">Transféré</option>
+                        <option value="Abandon">Abandon</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Adresse du parent/tuteur *</label>
+                    <textarea id="eleveAdresse" rows="2" required></textarea>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Informations complémentaires</label>
+                <textarea id="eleveInfos" rows="2" placeholder="Allergies, situation familiale, etc."></textarea>
+            </div>
+            
+            <div style="margin-top: 30px; display: flex; justify-content: flex-end; gap: 15px;">
+                <button type="button" onclick="closeEleveModal()" class="btn-red">
+                    Annuler
+                </button>
+                <button type="submit" class="btn-green">
+                    💾 Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL DE CONFIRMATION -->
+<div id="confirmModal" class="modal hidden">
+    <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-header">
+            <h3 class="modal-title" id="confirmModalTitle">Confirmation</h3>
+            <button class="close-modal" onclick="closeConfirmModal()">&times;</button>
+        </div>
+        <div style="padding: 20px;">
+            <p id="confirmModalMessage"></p>
+            <div style="margin-top: 30px; display: flex; justify-content: flex-end; gap: 15px;">
+                <button onclick="closeConfirmModal()" class="btn-red">Non</button>
+                <button onclick="confirmAction()" class="btn-green">Oui</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL POUR GÉRER LES MATIÈRES D'UN ENSEIGNANT -->
+<div id="matiereModal" class="modal hidden">
+    <div class="modal-content" style="max-width: 800px;">
+        <div class="modal-header">
+            <h3 class="modal-title" id="matiereModalTitle">Gérer les matières de l'enseignant</h3>
+            <button class="close-modal" onclick="closeMatiereModal()">&times;</button>
+        </div>
+        <div style="padding: 20px;">
+            <div id="matiereModalContent">
+                <!-- Contenu chargé dynamiquement -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Base de données améliorée avec support des affectations multiples
+    let db = JSON.parse(localStorage.getItem('iNote_DB_v6.2')) || {
+        profs: [
+            {
+                id: 1,
+                nom: "Mme KAMGA",
+                user: "kamga",
+                pass: "pass123",
+                email: "kamga@ecole.cm",
+                phone: "+237 6XX XX XX XX",
+                matieres: [
+                    {
+                        matiere: "Mathématiques",
+                        classe: "6EME",
+                        coefficient: 3,
+                        heures: 4
+                    },
+                    {
+                        matiere: "Physique-Chimie",
+                        classe: "6EME",
+                        coefficient: 2,
+                        heures: 3
+                    }
+                ]
+            }
+        ],
+        eleves: {},
+        notes: {},
+        config: {
+            anneeScolaire: "2025-2026",
+            trimestreCourant: 2,
+            ecoles: "Établissement Secondaire Général et Technique",
+            dateDebut: "2025-09-02",
+            dateFin: "2026-06-30"
+        }
+    };
+    
+    let session = null;
+    let currentTeacherAffectations = [];
+    let pendingAction = null;
+    let pendingActionData = null;
+    
+    // Classes disponibles standard
+    const CLASSES_STANDARD = [
+        "6EME", "5EME", "4EME", "3EME",
+        "2NDE", "1ERE", 
+        "TLE_A", "TLE_C", "TLE_D", "TLE_TI"
+    ];
+    
+    // Matières disponibles
+    const MATIERES_DISPONIBLES = [
+        "Mathématiques", "Français", "Anglais", "Histoire-Géo", 
+        "Physique-Chimie", "SVT", "Philosophie", "EPS", 
+        "Technologie", "Informatique", "Espagnol", "Allemand",
+        "Arts Plastiques", "Éducation Musicale", "Économie", "Gestion"
+    ];
+    
+    // ==================== FONCTIONS DE BASE ====================
+    
+    // Fonction de synchronisation
+    function sync() {
+        localStorage.setItem('iNote_DB_v6.2', JSON.stringify(db));
+        updateStats();
+        updateClassSelects();
+        updateTeacherSelects();
+    }
+    
+    // Mise à jour des statistiques
+    function updateStats() {
+        // Compter les élèves
+        let totalEleves = 0;
+        for (let classe in db.eleves) {
+            totalEleves += db.eleves[classe].length;
+        }
+        document.getElementById('countEleves').textContent = totalEleves;
+        
+        // Compter les enseignants
+        document.getElementById('countProfs').textContent = db.profs.length;
+        
+        // Compter les classes
+        document.getElementById('countClasses').textContent = Object.keys(db.eleves).length;
+    }
+    
+    // Mettre à jour tous les select de classe
+    function updateClassSelects() {
+        const selects = [
+            'classeSelect', 'exportClasseSelect', 'exportEvalClasse',
+            'teacherClasseSelect', 'eleveClasse', 'adminClasseSelectEleves',
+            'affectationClasse'
+        ];
+        
+        selects.forEach(selectId => {
+            const select = document.getElementById(selectId);
+            if (select) {
+                const currentValue = select.value;
+                select.innerHTML = '';
+                
+                // Ajouter l'option par défaut
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Sélectionner une classe';
+                select.appendChild(defaultOption);
+                
+                // Ajouter les classes
+                const classes = Object.keys(db.eleves).length > 0 ? Object.keys(db.eleves) : CLASSES_STANDARD;
+                classes.forEach(classe => {
+                    const option = document.createElement('option');
+                    option.value = classe;
+                    option.textContent = classe;
+                    select.appendChild(option);
+                });
+                
+                // Restaurer la valeur
+                if (currentValue) {
+                    select.value = currentValue;
+                }
+            }
+        });
+    }
+    
+    // Mettre à jour les select d'enseignants
+    function updateTeacherSelects() {
+        const teacherSelect = document.getElementById('affectationTeacher');
+        if (teacherSelect) {
+            const currentValue = teacherSelect.value;
+            teacherSelect.innerHTML = '<option value="">Sélectionner un enseignant</option>';
+            
+            db.profs.forEach(prof => {
+                const option = document.createElement('option');
+                option.value = prof.id;
+                option.textContent = prof.nom;
+                teacherSelect.appendChild(option);
+            });
+            
+            if (currentValue) {
+                teacherSelect.value = currentValue;
+            }
+        }
+    }
+    
+    // Afficher une alerte
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type}`;
+        alertDiv.innerHTML = message;
+        
+        const container = document.querySelector('.container');
+        if (container.firstChild) {
+            container.insertBefore(alertDiv, container.firstChild);
+        } else {
+            container.appendChild(alertDiv);
+        }
+        
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.parentNode.removeChild(alertDiv);
+            }
+        }, 5000);
+    }
+    
+    // ==================== CONNEXION ====================
+    
+    function login() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        
+        if (!username || !password) {
+            showAlert('Veuillez remplir tous les champs', 'danger');
+            return;
+        }
+        
+        // Animation de chargement
+        document.getElementById('loginText').classList.add('hidden');
+        document.getElementById('loginLoading').classList.remove('hidden');
+        
+        setTimeout(() => {
+            // Vérifier si c'est l'admin
+            if (username === 'admin' && password === 'admin123') {
+                session = {
+                    role: 'admin',
+                    nom: 'Administrateur',
+                    user: 'admin'
+                };
+                show('adminSpace');
+                showAdminTab('eleves');
+                showAlert('Connexion administrateur réussie', 'success');
+            } else {
+                // Chercher parmi les enseignants
+                const prof = db.profs.find(p => p.user === username && p.pass === password);
+                if (prof) {
+                    session = {
+                        role: 'prof',
+                        id: prof.id,
+                        nom: prof.nom,
+                        user: prof.user,
+                        email: prof.email,
+                        phone: prof.phone
+                    };
+                    
+                    // Charger les affectations de l'enseignant
+                    currentTeacherAffectations = prof.matieres || [];
+                    
+                    // Mettre à jour l'interface enseignant
+                    setupTeacherInterface();
+                    
+                    show('teacherSpace');
+                    showAlert(`Bienvenue ${prof.nom}`, 'success');
+                } else {
+                    showAlert('Identifiants incorrects', 'danger');
+                }
+            }
+            
+            // Réinitialiser l'animation
+            document.getElementById('loginText').classList.remove('hidden');
+            document.getElementById('loginLoading').classList.add('hidden');
+        }, 500);
+    }
+    
+    // Configurer l'interface enseignant
+    function setupTeacherInterface() {
+        const teacherInfo = document.getElementById('teacherInfo');
+        const matiereSelection = document.getElementById('teacherMatiereSelection');
+        
+        teacherInfo.innerHTML = `👨‍🏫 ${session.nom}`;
+        
+        if (currentTeacherAffectations.length === 0) {
+            matiereSelection.innerHTML = `
+                <div class="alert alert-warning">
+                    <strong>Aucune affectation !</strong><br>
+                    Vous n'êtes pas encore affecté à des matières ou classes.
+                    Contactez l'administrateur.
+                </div>
+            `;
+            document.getElementById('teacherSelectionFields').style.display = 'none';
+            document.getElementById('teacherActionButtons').style.display = 'none';
+        } else {
+            let html = `
+                <div class="alert alert-info">
+                    <strong>Vous êtes affecté à :</strong><br>
+                    <div style="margin-top: 10px;">
+            `;
+            
+            const classes = {};
+            currentTeacherAffectations.forEach(affectation => {
+                if (!classes[affectation.classe]) {
+                    classes[affectation.classe] = [];
+                }
+                classes[affectation.classe].push(affectation);
+            });
+            
+            for (let classe in classes) {
+                html += `<div style="margin-bottom: 10px;">
+                    <strong>${classe} :</strong> `;
+                classes[classe].forEach((affectation, index) => {
+                    html += `<span class="tag tag-matiere">${affectation.matiere} (coef ${affectation.coefficient})</span>`;
+                    if (index < classes[classe].length - 1) html += ', ';
+                });
+                html += `</div>`;
+            }
+            
+            html += `
+                    </div>
+                </div>
+                <p>Sélectionnez une classe et une matière pour commencer :</p>
+            `;
+            
+            matiereSelection.innerHTML = html;
+            
+            document.getElementById('teacherSelectionFields').style.display = 'grid';
+            document.getElementById('teacherActionButtons').style.display = 'grid';
+            
+            updateTeacherClassSelect();
+        }
+    }
+    
+    // Mettre à jour le select de classe pour l'enseignant
+    function updateTeacherClassSelect() {
+        const classeSelect = document.getElementById('teacherClasseSelect');
+        if (!classeSelect) return;
+        
+        const currentValue = classeSelect.value;
+        classeSelect.innerHTML = '<option value="">Sélectionner une classe</option>';
+        
+        const classesUniques = [...new Set(currentTeacherAffectations.map(a => a.classe))];
+        
+        classesUniques.forEach(classe => {
+            const option = document.createElement('option');
+            option.value = classe;
+            option.textContent = classe;
+            classeSelect.appendChild(option);
+        });
+        
+        if (currentValue && classesUniques.includes(currentValue)) {
+            classeSelect.value = currentValue;
+        } else if (classesUniques.length > 0) {
+            classeSelect.value = classesUniques[0];
+        }
+        
+        updateMatiereOptions();
+    }
+    
+    // Mettre à jour les options de matière
+    function updateMatiereOptions() {
+        const classe = document.getElementById('teacherClasseSelect').value;
+        const matiereSelect = document.getElementById('teacherMatiereSelect');
+        
+        if (!matiereSelect || !classe) {
+            matiereSelect.innerHTML = '<option value="">Sélectionner une matière</option>';
+            return;
+        }
+        
+        const currentValue = matiereSelect.value;
+        matiereSelect.innerHTML = '<option value="">Sélectionner une matière</option>';
+        
+        const matieresClasse = currentTeacherAffectations
+            .filter(a => a.classe === classe)
+            .map(a => a.matiere);
+        
+        matieresClasse.forEach(matiere => {
+            const option = document.createElement('option');
+            option.value = matiere;
+            
+            const affectation = currentTeacherAffectations.find(a => a.classe === classe && a.matiere === matiere);
+            option.textContent = affectation ? `${matiere} (coef ${affectation.coefficient})` : matiere;
+            
+            matiereSelect.appendChild(option);
+        });
+        
+        if (currentValue && matieresClasse.includes(currentValue)) {
+            matiereSelect.value = currentValue;
+        } else if (matieresClasse.length > 0) {
+            matiereSelect.value = matieresClasse[0];
+        }
+    }
+    
+    // Fonction pour afficher une section
+    function show(id) {
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('adminSpace').classList.add('hidden');
+        document.getElementById('teacherSpace').classList.add('hidden');
+        document.getElementById('navBar').classList.add('hidden');
+        
+        document.getElementById(id).classList.remove('hidden');
+        
+        if (id !== 'loginSection') {
+            document.getElementById('navBar').classList.remove('hidden');
+            document.getElementById('userDisplay').textContent = session.nom;
+            document.getElementById('userRole').textContent = session.role === 'admin' ? 'Administrateur' : `Enseignant`;
+            
+            updateClassSelects();
+            updateTeacherSelects();
+        }
+    }
+    
+    // Fonction pour changer d'onglet admin
+    function showAdminTab(tabId) {
+        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        const tabElement = document.querySelector(`.tab[onclick="showAdminTab('${tabId}')"]`);
+        if (tabElement) {
+            tabElement.classList.add('active');
+        }
+        
+        const contentElement = document.getElementById(`adminTab-${tabId}`);
+        if (contentElement) {
+            contentElement.classList.add('active');
+        }
+        
+        if (tabId === 'teachers') {
+            loadTeachersList();
+        } else if (tabId === 'stats') {
+            loadStats();
+        } else if (tabId === 'eleves') {
+            loadElevesList();
+        } else if (tabId === 'affectation') {
+            loadAffectationsList();
+        }
+    }
+    
+    // ==================== GESTION DES ÉLÈVES ====================
+    
+    function loadElevesList() {
+        const classe = document.getElementById('adminClasseSelectEleves').value;
+        const container = document.getElementById('elevesListContainer');
+        
+        let eleves = [];
+        
+        if (classe) {
+            eleves = db.eleves[classe] || [];
+        } else {
+            for (let classeName in db.eleves) {
+                eleves = eleves.concat(
+                    db.eleves[classeName].map(eleve => ({
+                        ...eleve,
+                        classe: classeName
+                    }))
+                );
+            }
+        }
+        
+        if (eleves.length === 0) {
+            container.innerHTML = '<div class="alert alert-info">Aucun élève trouvé.</div>';
+            return;
+        }
+        
+        let html = `<p><strong>${eleves.length}</strong> élève(s) trouvé(s)</p>`;
+        html += '<table>';
+        
+        html += `<tr>
+            <th>Classe</th>
+            <th>Numéro</th>
+            <th>Matricule</th>
+            <th>Nom</th>
+            <th>Date Naissance</th>
+            <th>Sexe</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>`;
+        
+        eleves.forEach((eleve, index) => {
+            const classeEleve = eleve.classe || classe;
+            html += `<tr>
+                <td>${classeEleve}</td>
+                <td>${eleve.numero}</td>
+                <td>${eleve.matricule}</td>
+                <td>${eleve.nom}</td>
+                <td>${eleve.dateNaissance}</td>
+                <td>${eleve.sexe}</td>
+                <td><span class="badge ${eleve.statut === 'Actif' ? 'badge-success' : 'badge-warning'}">${eleve.statut}</span></td>
+                <td>
+                    <button onclick="openEditEleveModal('${classeEleve}', ${index}, '${eleve.matricule}')" class="action-btn btn-blue">✏️</button>
+                    <button onclick="deleteEleve('${classeEleve}', '${eleve.matricule}')" class="action-btn btn-red">🗑️</button>
+                </td>
+            </tr>`;
+        });
+        
+        html += '</table>';
+        container.innerHTML = html;
+    }
+    
+    function searchEleve() {
+        const searchTerm = document.getElementById('searchEleve').value.toLowerCase();
+        const classe = document.getElementById('adminClasseSelectEleves').value;
+        
+        let eleves = [];
+        
+        if (classe) {
+            eleves = (db.eleves[classe] || []).filter(e => 
+                e.nom.toLowerCase().includes(searchTerm) || 
+                e.matricule.toLowerCase().includes(searchTerm)
+            ).map(e => ({...e, classe: classe}));
+        } else {
+            for (let classeName in db.eleves) {
+                const filtered = db.eleves[classeName].filter(e => 
+                    e.nom.toLowerCase().includes(searchTerm) || 
+                    e.matricule.toLowerCase().includes(searchTerm)
+                ).map(e => ({...e, classe: classeName}));
+                
+                eleves = eleves.concat(filtered);
+            }
+        }
+        
+        const container = document.getElementById('elevesListContainer');
+        
+        if (eleves.length === 0) {
+            container.innerHTML = '<div class="alert alert-info">Aucun élève trouvé.</div>';
+            return;
+        }
+        
+        let html = `<p><strong>${eleves.length}</strong> élève(s) trouvé(s) pour "${searchTerm}"</p>`;
+        html += '<table>';
+        
+        html += `<tr>
+            <th>Classe</th>
+            <th>Numéro</th>
+            <th>Matricule</th>
+            <th>Nom</th>
+            <th>Date Naissance</th>
+            <th>Sexe</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>`;
+        
+        eleves.forEach(eleve => {
+            html += `<tr>
+                <td>${eleve.classe}</td>
+                <td>${eleve.numero}</td>
+                <td>${eleve.matricule}</td>
+                <td>${eleve.nom}</td>
+                <td>${eleve.dateNaissance}</td>
+                <td>${eleve.sexe}</td>
+                <td><span class="badge ${eleve.statut === 'Actif' ? 'badge-success' : 'badge-warning'}">${eleve.statut}</span></td>
+                <td>
+                    <button onclick="openEditEleveModal('${eleve.classe}', 'search', '${eleve.matricule}')" class="action-btn btn-blue">✏️</button>
+                    <button onclick="deleteEleve('${eleve.classe}', '${eleve.matricule}')" class="action-btn btn-red">🗑️</button>
+                </td>
+            </tr>`;
+        });
+        
+        html += '</table>';
+        container.innerHTML = html;
+    }
+    
+    function openAddEleveModal() {
+        document.getElementById('eleveModalTitle').textContent = 'Ajouter un élève';
+        document.getElementById('eleveForm').reset();
+        document.getElementById('eleveIndex').value = '';
+        document.getElementById('eleveClasseOriginale').value = '';
+        
+        const matricule = `MAT${new Date().getTime().toString().slice(-6)}`;
+        document.getElementById('eleveMatricule').value = matricule;
+        
+        updateClassSelects();
+        document.getElementById('eleveModal').classList.remove('hidden');
+    }
+    
+    function openEditEleveModal(classe, index, matricule) {
+        let eleve;
+        
+        if (index === 'all' || index === 'search') {
+            for (let c in db.eleves) {
+                const found = db.eleves[c].find(e => e.matricule === matricule);
+                if (found) {
+                    eleve = found;
+                    classe = c;
+                    break;
+                }
+            }
+        } else {
+            eleve = db.eleves[classe][index];
+        }
+        
+        if (!eleve) {
+            showAlert('Élève non trouvé', 'danger');
+            return;
+        }
+        
+        document.getElementById('eleveModalTitle').textContent = 'Modifier un élève';
+        document.getElementById('eleveIndex').value = index;
+        document.getElementById('eleveClasseOriginale').value = classe;
+        document.getElementById('eleveClasse').value = classe;
+        document.getElementById('eleveNumero').value = eleve.numero;
+        document.getElementById('eleveMatricule').value = eleve.matricule;
+        document.getElementById('eleveNom').value = eleve.nom;
+        
+        if (eleve.dateNaissance) {
+            const parts = eleve.dateNaissance.split('/');
+            if (parts.length === 3) {
+                document.getElementById('eleveDateNaissance').value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+        }
+        
+        document.getElementById('eleveLieuNaissance').value = eleve.lieuNaissance || '';
+        document.getElementById('eleveSexe').value = eleve.sexe || 'M';
+        document.getElementById('eleveStatut').value = eleve.statut || 'Actif';
+        document.getElementById('eleveAdresse').value = eleve.adresseParent || '';
+        document.getElementById('eleveInfos').value = eleve.infos || '';
+        
+        updateClassSelects();
+        document.getElementById('eleveModal').classList.remove('hidden');
+    }
+    
+    function saveEleve(event) {
+        event.preventDefault();
+        
+        const classe = document.getElementById('eleveClasse').value;
+        const classeOriginale = document.getElementById('eleveClasseOriginale').value;
+        const index = document.getElementById('eleveIndex').value;
+        const matricule = document.getElementById('eleveMatricule').value.trim();
+        
+        if (classe !== classeOriginale || index === '') {
+            for (let c in db.eleves) {
+                if (c !== classeOriginale) {
+                    const existe = db.eleves[c].some(e => e.matricule === matricule);
+                    if (existe) {
+                        showAlert(`Le matricule ${matricule} existe déjà dans la classe ${c}`, 'danger');
+                        return false;
+                    }
+                }
+            }
+        }
+        
+        const eleve = {
+            numero: parseInt(document.getElementById('eleveNumero').value),
+            matricule: matricule,
+            nom: document.getElementById('eleveNom').value.trim(),
+            dateNaissance: formatDateForDisplay(document.getElementById('eleveDateNaissance').value),
+            lieuNaissance: document.getElementById('eleveLieuNaissance').value.trim(),
+            sexe: document.getElementById('eleveSexe').value,
+            statut: document.getElementById('eleveStatut').value,
+            adresseParent: document.getElementById('eleveAdresse').value.trim(),
+            infos: document.getElementById('eleveInfos').value.trim()
+        };
+        
+        if (!db.eleves[classe]) {
+            db.eleves[classe] = [];
+        }
+        
+        if (index === '' || index === 'search') {
+            db.eleves[classe].push(eleve);
+            showAlert('Élève ajouté avec succès', 'success');
+        } else {
+            if (classe === classeOriginale) {
+                if (index === 'all') {
+                    const eleveIndex = db.eleves[classe].findIndex(e => e.matricule === matricule);
+                    if (eleveIndex !== -1) {
+                        db.eleves[classe][eleveIndex] = eleve;
+                    }
+                } else {
+                    db.eleves[classe][index] = eleve;
+                }
+            } else {
+                if (db.eleves[classeOriginale]) {
+                    db.eleves[classeOriginale] = db.eleves[classeOriginale].filter(e => e.matricule !== matricule);
+                }
+                db.eleves[classe].push(eleve);
+            }
+            showAlert('Élève modifié avec succès', 'success');
+        }
+        
+        db.eleves[classe].sort((a, b) => a.numero - b.numero);
+        
+        sync();
+        closeEleveModal();
+        loadElevesList();
+        return true;
+    }
+    
+    function formatDateForDisplay(dateStr) {
+        if (!dateStr) return '';
+        
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return dateStr;
+        
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        
+        return `${day}/${month}/${year}`;
+    }
+    
+    function deleteEleve(classe, matricule) {
+        pendingAction = 'deleteEleve';
+        pendingActionData = { classe, matricule };
+        
+        document.getElementById('confirmModalTitle').textContent = 'Confirmation de suppression';
+        document.getElementById('confirmModalMessage').textContent = `Êtes-vous sûr de vouloir supprimer l'élève avec le matricule ${matricule} de la classe ${classe} ?`;
+        document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    
+    function closeEleveModal() {
+        document.getElementById('eleveModal').classList.add('hidden');
+    }
+    
+    // ==================== IMPORTATION EXCEL ====================
+    
+    async function importEleves() {
+        const classe = document.getElementById('classeSelect').value;
+        const fileInput = document.getElementById('excelFile');
+        
+        if (!classe) {
+            showAlert('Veuillez sélectionner une classe', 'danger');
+            return;
+        }
+        
+        if (!fileInput.files[0]) {
+            showAlert('Veuillez sélectionner un fichier Excel', 'danger');
+            return;
+        }
+        
+        try {
+            const file = fileInput.files[0];
+            const data = await readExcelFile(file);
+            
+            if (data && data.length > 0) {
+                const elevesNormalises = data.map((row, index) => {
+                    return {
+                        numero: row.Numero || row.NUMERO || row.Numéro || index + 1,
+                        nom: row.Nom || row.NOM || '',
+                        dateNaissance: formatDate(row['Date de naissance'] || row.DATE_NAISSANCE || row['Date Naissance'] || ''),
+                        lieuNaissance: row['Lieu de naissance'] || row.LIEU_NAISSANCE || row['Lieu Naissance'] || '',
+                        matricule: row.Matricule || row.MATRICULE || `MAT${Date.now()}${index}`,
+                        sexe: (row.Sexe || row.SEXE || 'M').toUpperCase().charAt(0),
+                        statut: row.Statut || row.STATUT || 'Actif',
+                        adresseParent: row['Adresse parent'] || row.ADRESSE_PARENT || row['Adresse Parent'] || '',
+                        infos: row.Infos || row.INFOS || row.Informations || ''
+                    };
+                });
+                
+                if (!db.eleves[classe]) {
+                    db.eleves[classe] = [];
+                }
+                
+                elevesNormalises.forEach(nouvelEleve => {
+                    const index = db.eleves[classe].findIndex(e => e.matricule === nouvelEleve.matricule);
+                    if (index === -1) {
+                        db.eleves[classe].push(nouvelEleve);
+                    } else {
+                        db.eleves[classe][index] = nouvelEleve;
+                    }
+                });
+                
+                db.eleves[classe].sort((a, b) => a.numero - b.numero);
+                
+                sync();
+                
+                showImportPreview(elevesNormalises);
+                showAlert(`${elevesNormalises.length} élèves importés avec succès en ${classe}`, 'success');
+            } else {
+                showAlert('Aucune donnée trouvée dans le fichier', 'warning');
+            }
+        } catch (error) {
+            console.error('Erreur importation:', error);
+            showAlert('Erreur lors de l\'importation: ' + error.message, 'danger');
+        }
+    }
+    
+    function readExcelFile(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    resolve(jsonData);
+                } catch (err) {
+                    reject(err);
+                }
+            };
+            reader.onerror = reject;
+            reader.readAsArrayBuffer(file);
+        });
+    }
+    
+    function formatDate(dateStr) {
+        if (!dateStr) return '';
+        
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) {
+            return dateStr;
+        }
+        
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        
+        return `${day}/${month}/${year}`;
+    }
+    
+    function showImportPreview(data) {
+        const previewDiv = document.getElementById('importPreview');
+        const tableDiv = document.getElementById('importTable');
+        
+        const displayData = data.length > 10 ? data.slice(0, 10) : data;
+        
+        let html = `<table>
+            <tr>
+                <th>Numéro</th>
+                <th>Nom</th>
+                <th>Date Naissance</th>
+                <th>Matricule</th>
+                <th>Sexe</th>
+                <th>Statut</th>
+            </tr>`;
+        
+        displayData.forEach(eleve => {
+            html += `<tr>
+                <td>${eleve.numero}</td>
+                <td>${eleve.nom}</td>
+                <td>${eleve.dateNaissance}</td>
+                <td>${eleve.matricule}</td>
+                <td>${eleve.sexe}</td>
+                <td><span class="badge ${eleve.statut === 'Actif' ? 'badge-success' : 'badge-warning'}">${eleve.statut}</span></td>
+            </tr>`;
+        });
+        
+        html += `</table>`;
+        if (data.length > 10) {
+            html += `<p>... et ${data.length - 10} autres élèves</p>`;
+        }
+        
+        tableDiv.innerHTML = html;
+        previewDiv.classList.remove('hidden');
+    }
+    
+    // ==================== GESTION DES ENSEIGNANTS ====================
+    
+    function creerProf() {
+        const nom = document.getElementById('pNom').value.trim();
+        const user = document.getElementById('pUser').value.trim();
+        const pass = document.getElementById('pPass').value;
+        const passConfirm = document.getElementById('pPassConfirm').value;
+        const email = document.getElementById('pEmail').value.trim();
+        const phone = document.getElementById('pPhone').value.trim();
+        
+        if (!nom || !user || !pass) {
+            showAlert('Veuillez remplir tous les champs obligatoires', 'danger');
+            return;
+        }
+        
+        if (pass !== passConfirm) {
+            showAlert('Les mots de passe ne correspondent pas', 'danger');
+            return;
+        }
+        
+        if (db.profs.find(p => p.user === user)) {
+            showAlert('Ce nom d\'utilisateur est déjà utilisé', 'danger');
+            return;
+        }
+        
+        const id = Date.now();
+        
+        const nouveauProf = {
+            id: id,
+            nom: nom,
+            user: user,
+            pass: pass,
+            email: email || '',
+            phone: phone || '',
+            matieres: []
+        };
+        
+        db.profs.push(nouveauProf);
+        sync();
+        
+        document.getElementById('pNom').value = '';
+        document.getElementById('pUser').value = '';
+        document.getElementById('pPass').value = '';
+        document.getElementById('pPassConfirm').value = '';
+        document.getElementById('pEmail').value = '';
+        document.getElementById('pPhone').value = '';
+        
+        showAlert('Enseignant créé avec succès. Vous pouvez maintenant lui affecter des matières.', 'success');
+        loadTeachersList();
+    }
+    
+    function loadTeachersList() {
+        const container = document.getElementById('teachersList');
+        let html = '<table>';
+        
+        html += `<tr>
+            <th>Nom</th>
+            <th>Utilisateur</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+            <th>Matières/Classes</th>
+            <th>Actions</th>
+        </tr>`;
+        
+        db.profs.forEach((prof, index) => {
+            const nbAffectations = prof.matieres ? prof.matieres.length : 0;
+            
+            html += `<tr>
+                <td>${prof.nom}</td>
+                <td>${prof.user}</td>
+                <td>${prof.email || '-'}</td>
+                <td>${prof.phone || '-'}</td>
+                <td>
+                    <span class="badge ${nbAffectations > 0 ? 'badge-info' : 'badge-warning'}">
+                        ${nbAffectations} affectation(s)
+                    </span>
+                </td>
+                <td>
+                    <button onclick="openGestionMatieres(${prof.id})" class="action-btn btn-purple">🎯</button>
+                    <button onclick="editProf(${prof.id})" class="action-btn btn-blue">✏️</button>
+                    <button onclick="deleteProf(${prof.id})" class="action-btn btn-red">🗑️</button>
+                </td>
+            </tr>`;
+        });
+        
+        html += '</table>';
+        container.innerHTML = html;
+    }
+    
+    function openGestionMatieres(profId) {
+        const prof = db.profs.find(p => p.id == profId);
+        if (!prof) return;
+        
+        document.getElementById('matiereModalTitle').textContent = `Affectations de ${prof.nom}`;
+        
+        let html = `
+            <div class="teacher-matiere-selector">
+                <h4>Nouvelle affectation</h4>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Classe</label>
+                        <select id="newAffectationClasse">
+                            <option value="">Sélectionner une classe</option>
+        `;
+        
+        const classes = Object.keys(db.eleves).length > 0 ? Object.keys(db.eleves) : CLASSES_STANDARD;
+        classes.forEach(classe => {
+            html += `<option value="${classe}">${classe}</option>`;
+        });
+        
+        html += `
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Matière</label>
+                        <select id="newAffectationMatiere">
+                            <option value="">Sélectionner une matière</option>
+        `;
+        
+        MATIERES_DISPONIBLES.forEach(matiere => {
+            html += `<option value="${matiere}">${matiere}</option>`;
+        });
+        
+        html += `
+                        </select>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Coefficient</label>
+                            <input type="number" id="newAffectationCoef" min="1" max="10" step="0.5" value="2">
+                        </div>
+                        <div class="form-group">
+                            <label>Heures/sem</label>
+                            <input type="number" id="newAffectationHeures" min="1" max="20" value="4">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button onclick="ajouterAffectationProf(${profId})" class="btn-purple">
+                            ➕ Ajouter cette affectation
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <h4 style="margin-top: 30px;">Affectations actuelles</h4>
+        `;
+        
+        if (prof.matieres && prof.matieres.length > 0) {
+            html += `<div class="matiere-classe-container">`;
+            
+            prof.matieres.forEach((affectation, index) => {
+                html += `
+                    <div class="matiere-classe-combination">
+                        <div class="matiere-classe-header">
+                            <div>
+                                <strong>${affectation.matiere}</strong> - ${affectation.classe}
+                            </div>
+                            <div>
+                                <button onclick="supprimerAffectation(${profId}, ${index})" class="action-btn btn-red">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="matiere-classe-content">
+                            <div>
+                                <strong>Coefficient:</strong> ${affectation.coefficient}
+                            </div>
+                            <div>
+                                <strong>Heures/semaine:</strong> ${affectation.heures}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+        } else {
+            html += `<div class="alert alert-info">Aucune affectation pour cet enseignant.</div>`;
+        }
+        
+        document.getElementById('matiereModalContent').innerHTML = html;
+        document.getElementById('matiereModal').classList.remove('hidden');
+    }
+    
+    function ajouterAffectationProf(profId) {
+        const prof = db.profs.find(p => p.id == profId);
+        if (!prof) return;
+        
+        const classe = document.getElementById('newAffectationClasse').value;
+        const matiere = document.getElementById('newAffectationMatiere').value;
+        const coefficient = parseFloat(document.getElementById('newAffectationCoef').value);
+        const heures = parseInt(document.getElementById('newAffectationHeures').value);
+        
+        if (!classe || !matiere) {
+            showAlert('Veuillez sélectionner une classe et une matière', 'danger');
+            return;
+        }
+        
+        const existeDeja = prof.matieres.some(a => a.classe === classe && a.matiere === matiere);
+        if (existeDeja) {
+            showAlert('Cette affectation existe déjà pour cet enseignant', 'warning');
+            return;
+        }
+        
+        if (!prof.matieres) prof.matieres = [];
+        
+        prof.matieres.push({
+            matiere: matiere,
+            classe: classe,
+            coefficient: coefficient,
+            heures: heures
+        });
+        
+        sync();
+        
+        document.getElementById('newAffectationClasse').value = '';
+        document.getElementById('newAffectationMatiere').value = '';
+        document.getElementById('newAffectationCoef').value = '2';
+        document.getElementById('newAffectationHeures').value = '4';
+        
+        openGestionMatieres(profId);
+        showAlert('Affectation ajoutée avec succès', 'success');
+    }
+    
+    function supprimerAffectation(profId, index) {
+        const prof = db.profs.find(p => p.id == profId);
+        if (!prof || !prof.matieres) return;
+        
+        if (confirm('Voulez-vous vraiment supprimer cette affectation ?')) {
+            prof.matieres.splice(index, 1);
+            sync();
+            openGestionMatieres(profId);
+            showAlert('Affectation supprimée', 'success');
+        }
+    }
+    
+    function editProf(profId) {
+        const prof = db.profs.find(p => p.id == profId);
+        if (!prof) return;
+        
+        document.getElementById('pNom').value = prof.nom;
+        document.getElementById('pUser').value = prof.user;
+        document.getElementById('pEmail').value = prof.email || '';
+        document.getElementById('pPhone').value = prof.phone || '';
+        
+        showAlert('Modifiez les informations et cliquez sur "Créer" pour mettre à jour', 'info');
+    }
+    
+    function deleteProf(profId) {
+        const prof = db.profs.find(p => p.id == profId);
+        if (!prof) return;
+        
+        pendingAction = 'deleteProf';
+        pendingActionData = profId;
+        
+        document.getElementById('confirmModalTitle').textContent = 'Confirmation de suppression';
+        document.getElementById('confirmModalMessage').textContent = `Êtes-vous sûr de vouloir supprimer l'enseignant ${prof.nom} ? Cette action est irréversible.`;
+        document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    
+    // ==================== GESTION DES AFFECTATIONS ====================
+    
+    function loadAffectationsList() {
+        const teacherSelect = document.getElementById('affectationTeacher');
+        if (teacherSelect.value) {
+            loadTeacherAffectations();
+        } else {
+            document.getElementById('affectationsContent').innerHTML = `
+                <div class="alert alert-info">
+                    Sélectionnez un enseignant pour voir ses affectations.
+                </div>
+            `;
+        }
+    }
+    
+    function loadTeacherAffectations() {
+        const teacherId = document.getElementById('affectationTeacher').value;
+        const prof = db.profs.find(p => p.id == teacherId);
+        const container = document.getElementById('affectationsContent');
+        
+        if (!prof) {
+            container.innerHTML = '<div class="alert alert-danger">Enseignant non trouvé</div>';
+            return;
+        }
+        
+        if (!prof.matieres || prof.matieres.length === 0) {
+            container.innerHTML = `
+                <div class="alert alert-warning">
+                    Cet enseignant n'a pas encore d'affectation.
+                </div>
+            `;
+            return;
+        }
+        
+        let html = `<table>
+            <tr>
+                <th>Classe</th>
+                <th>Matière</th>
+                <th>Coefficient</th>
+                <th>Heures/semaine</th>
+                <th>Actions</th>
+            </tr>`;
+        
+        prof.matieres.forEach((affectation, index) => {
+            html += `<tr>
+                <td>${affectation.classe}</td>
+                <td>${affectation.matiere}</td>
+                <td>${affectation.coefficient}</td>
+                <td>${affectation.heures}</td>
+                <td>
+                    <button onclick="supprimerAffectationListe(${prof.id}, ${index})" class="action-btn btn-red">🗑️</button>
+                </td>
+            </tr>`;
+        });
+        
+        html += '</table>';
+        container.innerHTML = html;
+    }
+    
+    function supprimerAffectationListe(profId, index) {
+        const prof = db.profs.find(p => p.id == profId);
+        if (!prof || !prof.matieres) return;
+        
+        if (confirm('Voulez-vous vraiment supprimer cette affectation ?')) {
+            prof.matieres.splice(index, 1);
+            sync();
+            loadTeacherAffectations();
+            showAlert('Affectation supprimée', 'success');
+        }
+    }
+    
+    function ajouterAffectation() {
+        const teacherId = document.getElementById('affectationTeacher').value;
+        const classe = document.getElementById('affectationClasse').value;
+        const matiere = document.getElementById('affectationMatiere').value;
+        const coefficient = parseFloat(document.getElementById('affectationCoef').value);
+        const heures = parseInt(document.getElementById('affectationHeures').value);
+        
+        if (!teacherId || !classe || !matiere) {
+            showAlert('Veuillez remplir tous les champs', 'danger');
+            return;
+        }
+        
+        const prof = db.profs.find(p => p.id == teacherId);
+        if (!prof) {
+            showAlert('Enseignant non trouvé', 'danger');
+            return;
+        }
+        
+        if (!prof.matieres) prof.matieres = [];
+        
+        const existeDeja = prof.matieres.some(a => a.classe === classe && a.matiere === matiere);
+        if (existeDeja) {
+            showAlert('Cette affectation existe déjà pour cet enseignant', 'warning');
+            return;
+        }
+        
+        prof.matieres.push({
+            matiere: matiere,
+            classe: classe,
+            coefficient: coefficient,
+            heures: heures
+        });
+        
+        sync();
+        
+        document.getElementById('affectationClasse').value = '';
+        document.getElementById('affectationMatiere').value = '';
+        document.getElementById('affectationCoef').value = '2';
+        document.getElementById('affectationHeures').value = '4';
+        
+        loadTeacherAffectations();
+        showAlert('Affectation ajoutée avec succès', 'success');
+    }
+    
+    // ==================== SAISIE DES NOTES ====================
+    
+    function chargerGrille() {
+        const classe = document.getElementById('teacherClasseSelect').value;
+        const matiere = document.getElementById('teacherMatiereSelect').value;
+        const evaluation = document.getElementById('evalSelect').value;
+        
+        if (!classe || !matiere) {
+            showAlert('Veuillez sélectionner une classe et une matière', 'danger');
+            return;
+        }
+        
+        const eleves = db.eleves[classe];
+        if (!eleves || eleves.length === 0) {
+            showAlert('Aucun élève trouvé dans cette classe', 'warning');
+            return;
+        }
+        
+        const affectation = currentTeacherAffectations.find(a => a.classe === classe && a.matiere === matiere);
+        if (!affectation) {
+            showAlert('Vous n\'êtes pas affecté à cette matière dans cette classe', 'danger');
+            return;
+        }
+        
+        const key = `${classe}_${matiere}_${evaluation}`;
+        const storedNotes = db.notes[key] || {};
+        
+        document.getElementById('currentEval').textContent = document.getElementById('evalSelect').selectedOptions[0].text;
+        document.getElementById('grilleInfo').textContent = `Classe: ${classe} | Matière: ${matiere} | Coefficient: ${affectation.coefficient}`;
+        
+        let html = `<table>
+            <tr>
+                <th>Numéro</th>
+                <th>Élève</th>
+                <th>Matricule</th>
+                <th>Date Naissance</th>
+                <th>Note /20</th>
+                <th>Appréciation</th>
+            </tr>`;
+        
+        eleves.forEach((eleve, index) => {
+            const matricule = eleve.matricule;
+            const noteData = storedNotes[matricule] || { note: '', appreciation: '' };
+            
+            html += `<tr>
+                <td>${index + 1}</td>
+                <td>${eleve.nom}</td>
+                <td>${matricule}</td>
+                <td>${eleve.dateNaissance}</td>
+                <td>
+                    <input type="number" 
+                           min="0" 
+                           max="20" 
+                           step="0.25" 
+                           class="note-input" 
+                           data-mat="${matricule}" 
+                           value="${noteData.note || ''}"
+                           style="width: 80px;">
+                </td>
+                <td>
+                    <input type="text" 
+                           class="appreciation-input" 
+                           data-mat="${matricule}" 
+                           value="${noteData.appreciation || ''}"
+                           placeholder="Très bien, Bien..."
+                           style="width: 150px;">
+                </td>
+            </tr>`;
+        });
+        
+        html += '</table>';
+        document.getElementById('tableContent').innerHTML = html;
+        
+        document.getElementById('grilleZone').classList.remove('hidden');
+        document.getElementById('consultZone').classList.add('hidden');
+        document.getElementById('statsResult').classList.add('hidden');
+    }
+    
+    function saveNotes() {
+        const classe = document.getElementById('teacherClasseSelect').value;
+        const matiere = document.getElementById('teacherMatiereSelect').value;
+        const evaluation = document.getElementById('evalSelect').value;
+        
+        const affectation = currentTeacherAffectations.find(a => a.classe === classe && a.matiere === matiere);
+        const coefficient = affectation ? affectation.coefficient : 2;
+        
+        const key = `${classe}_${matiere}_${evaluation}`;
+        
+        db.notes[key] = db.notes[key] || {};
+        
+        const noteInputs = document.querySelectorAll('.note-input');
+        const appreciationInputs = document.querySelectorAll('.appreciation-input');
+        
+        let hasErrors = false;
+        
+        noteInputs.forEach(input => {
+            const matricule = input.dataset.mat;
+            const note = input.value.trim();
+            
+            if (note) {
+                const noteNum = parseFloat(note);
+                if (noteNum < 0 || noteNum > 20) {
+                    input.style.borderColor = 'var(--red)';
+                    hasErrors = true;
+                } else {
+                    input.style.borderColor = '';
+                    const appreciationInput = Array.from(appreciationInputs).find(i => i.dataset.mat === matricule);
+                    const appreciation = appreciationInput ? appreciationInput.value.trim() : '';
+                    
+                    db.notes[key][matricule] = {
+                        note: noteNum,
+                        appreciation: appreciation,
+                        dateSaisie: new Date().toISOString().split('T')[0],
+                        coefficient: coefficient,
+                        classe: classe,
+                        matiere: matiere,
+                        evaluation: evaluation
+                    };
+                }
+            }
+        });
+        
+        if (hasErrors) {
+            showAlert('Certaines notes sont invalides (doivent être entre 0 et 20)', 'danger');
+            return;
+        }
+        
+        sync();
+        showAlert('Notes sauvegardées avec succès', 'success');
+    }
+    
+    function reinitialiserNotes() {
+        if (confirm('Voulez-vous vraiment réinitialiser toutes les notes de cette grille ?')) {
+            const noteInputs = document.querySelectorAll('.note-input');
+            const appreciationInputs = document.querySelectorAll('.appreciation-input');
+            
+            noteInputs.forEach(input => input.value = '');
+            appreciationInputs.forEach(input => input.value = '');
+            
+            showAlert('Grille réinitialisée', 'info');
+        }
+    }
+    
+    // ==================== EXPORTATIONS ====================
+    
+    function exportEvaluationActuelle() {
+        const classe = document.getElementById('teacherClasseSelect').value;
+        const matiere = document.getElementById('teacherMatiereSelect').value;
+        const evaluation = document.getElementById('evalSelect').value;
+        
+        exportParEvaluationClasse(classe, evaluation, matiere);
+    }
+    
+    function exportParEvaluation() {
+        const classe = document.getElementById('exportEvalClasse').value;
+        const evaluation = document.getElementById('exportEvalSelect').value;
+        
+        if (!classe) {
+            showAlert('Veuillez sélectionner une classe', 'danger');
+            return;
+        }
+        
+        if (!evaluation) {
+            showAlert('Veuillez sélectionner une évaluation', 'danger');
+            return;
+        }
+        
+        if (evaluation === 'ALL') {
+            for (let i = 1; i <= 6; i++) {
+                const evalKey = `E${i}`;
+                const matieresClasse = [];
+                db.profs.forEach(prof => {
+                    if (prof.matieres) {
+                        prof.matieres.forEach(affectation => {
+                            if (affectation.classe === classe && !matieresClasse.includes(affectation.matiere)) {
+                                matieresClasse.push(affectation.matiere);
+                            }
+                        });
+                    }
+                });
+                
+                matieresClasse.forEach(matiere => {
+                    exportParEvaluationClasse(classe, evalKey, matiere);
+                });
+            }
+            showAlert('Toutes les évaluations ont été exportées', 'success');
+        } else {
+            const matieresClasse = [];
+            db.profs.forEach(prof => {
+                if (prof.matieres) {
+                    prof.matieres.forEach(affectation => {
+                        if (affectation.classe === classe && !matieresClasse.includes(affectation.matiere)) {
+                            matieresClasse.push(affectation.matiere);
+                        }
+                    });
+                }
+            });
+            
+            matieresClasse.forEach(matiere => {
+                exportParEvaluationClasse(classe, evaluation, matiere);
+            });
+            showAlert(`Évaluation ${evaluation} exportée pour toutes les matières`, 'success');
+        }
+    }
+    
+    function exportParEvaluationClasse(classe, evaluation, matiere) {
+        const eleves = db.eleves[classe];
+        if (!eleves || eleves.length === 0) {
+            showAlert(`Aucun élève dans la classe ${classe}`, 'warning');
+            return;
+        }
+        
+        const key = `${classe}_${matiere}_${evaluation}`;
+        const notesData = db.notes[key] || {};
+        
+        const data = eleves.map(eleve => {
+            const noteData = notesData[eleve.matricule];
+            return {
+                'Évaluation': getEvaluationLabel(evaluation),
+                'Classe': classe,
+                'Matière': matiere,
+                'Numéro': eleve.numero,
+                'Nom': eleve.nom,
+                'Matricule': eleve.matricule,
+                'Note': noteData ? parseFloat(noteData.note).toFixed(2) : '',
+                'Appréciation': noteData ? noteData.appreciation : '',
+                'Coefficient': noteData ? noteData.coefficient : '',
+                'Date saisie': noteData ? noteData.dateSaisie : ''
+            };
+        });
+        
+        const notes = data.filter(row => row.Note).map(row => parseFloat(row.Note));
+        if (notes.length > 0) {
+            const moyenne = notes.reduce((a, b) => a + b, 0) / notes.length;
+            const max = Math.max(...notes);
+            const min = Math.min(...notes);
+            
+            data.push({
+                'Évaluation': 'STATISTIQUES',
+                'Classe': '',
+                'Matière': '',
+                'Numéro': '',
+                'Nom': '',
+                'Matricule': '',
+                'Note': `Moy: ${moyenne.toFixed(2)} | Max: ${max.toFixed(2)} | Min: ${min.toFixed(2)}`,
+                'Appréciation': '',
+                'Coefficient': '',
+                'Date saisie': ''
+            });
+        }
+        
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, `Notes_${evaluation}`);
+        
+        const filename = `Notes_${matiere}_${classe}_${evaluation}_${new Date().toISOString().slice(0,10)}.xlsx`;
+        XLSX.writeFile(wb, filename);
+    }
+    
+    function getEvaluationLabel(evalCode) {
+        const labels = {
+            'E1': 'Évaluation 1 (Trimestre 1)',
+            'E2': 'Évaluation 2 (Trimestre 1)',
+            'E3': 'Évaluation 3 (Trimestre 2)',
+            'E4': 'Évaluation 4 (Trimestre 2)',
+            'E5': 'Évaluation 5 (Trimestre 3)',
+            'E6': 'Évaluation 6 (Trimestre 3)'
+        };
+        return labels[evalCode] || evalCode;
+    }
+    
+    function exportElevesList() {
+        const data = [];
+        
+        for (let classe in db.eleves) {
+            db.eleves[classe].forEach(eleve => {
+                data.push({
+                    'Classe': classe,
+                    'Numéro': eleve.numero,
+                    'Matricule': eleve.matricule,
+                    'Nom': eleve.nom,
+                    'Date de naissance': eleve.dateNaissance,
+                    'Lieu de naissance': eleve.lieuNaissance,
+                    'Sexe': eleve.sexe,
+                    'Statut': eleve.statut,
+                    'Adresse parent': eleve.adresseParent,
+                    'Informations': eleve.infos || ''
+                });
+            });
+        }
+        
+        if (data.length === 0) {
+            showAlert('Aucun élève à exporter', 'warning');
+            return;
+        }
+        
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Élèves');
+        XLSX.writeFile(wb, `Liste_Eleves_${new Date().toISOString().slice(0,10)}.xlsx`);
+        showAlert('Liste des élèves exportée avec succès', 'success');
+    }
+    
+    function exportTeachersList() {
+        if (db.profs.length === 0) {
+            showAlert('Aucun enseignant à exporter', 'warning');
+            return;
+        }
+        
+        const data = db.profs.map(prof => ({
+            'Nom': prof.nom,
+            'Utilisateur': prof.user,
+            'Email': prof.email,
+            'Téléphone': prof.phone,
+            'Nombre d\'affectations': prof.matieres ? prof.matieres.length : 0
+        }));
+        
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Enseignants');
+        XLSX.writeFile(wb, `Liste_Enseignants_${new Date().toISOString().slice(0,10)}.xlsx`);
+        showAlert('Liste des enseignants exportée avec succès', 'success');
+    }
+    
+    function exportAffectationsList() {
+        const data = [];
+        
+        db.profs.forEach(prof => {
+            if (prof.matieres && prof.matieres.length > 0) {
+                prof.matieres.forEach(affectation => {
+                    data.push({
+                        'Enseignant': prof.nom,
+                        'Utilisateur': prof.user,
+                        'Classe': affectation.classe,
+                        'Matière': affectation.matiere,
+                        'Coefficient': affectation.coefficient,
+                        'Heures/semaine': affectation.heures
+                    });
+                });
+            } else {
+                data.push({
+                    'Enseignant': prof.nom,
+                    'Utilisateur': prof.user,
+                    'Classe': '-',
+                    'Matière': '-',
+                    'Coefficient': '-',
+                    'Heures/semaine': '-'
+                });
+            }
+        });
+        
+        if (data.length === 0) {
+            showAlert('Aucune affectation à exporter', 'warning');
+            return;
+        }
+        
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Affectations');
+        XLSX.writeFile(wb, `Affectations_Enseignants_${new Date().toISOString().slice(0,10)}.xlsx`);
+        showAlert('Liste des affectations exportée avec succès', 'success');
+    }
+    
+    function exportAllNotes() {
+        const data = [];
+        
+        for (let key in db.notes) {
+            const [classe, matiere, evaluation] = key.split('_');
+            const notesData = db.notes[key];
+            
+            for (let matricule in notesData) {
+                const noteData = notesData[matricule];
+                let eleve = null;
+                
+                if (db.eleves[classe]) {
+                    eleve = db.eleves[classe].find(e => e.matricule === matricule);
+                }
+                
+                data.push({
+                    'Classe': classe,
+                    'Matière': matiere,
+                    'Évaluation': evaluation,
+                    'Élève': eleve ? eleve.nom : 'Inconnu',
+                    'Matricule': matricule,
+                    'Note': noteData.note,
+                    'Appréciation': noteData.appreciation,
+                    'Coefficient': noteData.coefficient,
+                    'Date saisie': noteData.dateSaisie
+                });
+            }
+        }
+        
+        if (data.length === 0) {
+            showAlert('Aucune note à exporter', 'warning');
+            return;
+        }
+        
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Toutes les notes');
+        XLSX.writeFile(wb, `Toutes_Notes_${new Date().toISOString().slice(0,10)}.xlsx`);
+        showAlert('Toutes les notes exportées avec succès', 'success');
+    }
+    
+    function exportAnnuel() {
+        const classeSelect = document.getElementById('exportClasseSelect');
+        const classe = classeSelect.value;
+        
+        const classes = classe ? [classe] : Object.keys(db.eleves);
+        
+        if (classes.length === 0) {
+            showAlert('Aucune classe disponible', 'warning');
+            return;
+        }
+        
+        const wb = XLSX.utils.book_new();
+        
+        classes.forEach(cl => {
+            const eleves = db.eleves[cl];
+            if (!eleves || eleves.length === 0) return;
+            
+            const data = eleves.map(eleve => {
+                const matricule = eleve.matricule;
+                const row = {
+                    'Nom': eleve.nom,
+                    'Matricule': matricule,
+                    'Date Naissance': eleve.dateNaissance
+                };
+                
+                let totalPoints = 0;
+                let totalCoef = 0;
+                
+                const matieresClasse = [];
+                db.profs.forEach(prof => {
+                    if (prof.matieres) {
+                        prof.matieres.forEach(affectation => {
+                            if (affectation.classe === cl && !matieresClasse.includes(affectation)) {
+                                matieresClasse.push(affectation);
+                            }
+                        });
+                    }
+                });
+                
+                matieresClasse.forEach(affectation => {
+                    let sommeMatiere = 0;
+                    let countEval = 0;
+                    
+                    for (let trim = 1; trim <= 3; trim++) {
+                        let sommeTrim = 0;
+                        let countTrim = 0;
+                        
+                        for (let evalNum = (trim-1)*2+1; evalNum <= trim*2; evalNum++) {
+                            const key = `${cl}_${affectation.matiere}_E${evalNum}`;
+                            const noteData = db.notes[key] ? db.notes[key][matricule] : null;
+                            if (noteData && noteData.note) {
+                                sommeTrim += parseFloat(noteData.note);
+                                countTrim++;
+                            }
+                        }
+                        
+                        const moyTrim = countTrim > 0 ? (sommeTrim / countTrim).toFixed(2) : '';
+                        row[`${affectation.matiere} T${trim}`] = moyTrim;
+                        
+                        if (moyTrim) {
+                            sommeMatiere += parseFloat(moyTrim);
+                            countEval++;
+                        }
+                    }
+                    
+                    const moyAnnuelle = countEval > 0 ? (sommeMatiere / countEval).toFixed(2) : '';
+                    row[`${affectation.matiere} Année`] = moyAnnuelle;
+                    
+                    if (moyAnnuelle) {
+                        totalPoints += parseFloat(moyAnnuelle) * affectation.coefficient;
+                        totalCoef += affectation.coefficient;
+                    }
+                });
+                
+                row['MOYENNE GÉNÉRALE'] = totalCoef > 0 ? (totalPoints / totalCoef).toFixed(2) : '';
+                row['MENTION'] = getMention(parseFloat(row['MOYENNE GÉNÉRALE']) || 0);
+                
+                return row;
+            });
+            
+            const ws = XLSX.utils.json_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, `Bulletin_${cl}`);
+        });
+        
+        const filename = classe 
+            ? `Bulletin_Annuel_${classe}_2025_2026.xlsx`
+            : `Bulletins_Annuels_2025_2026.xlsx`;
+        
+        XLSX.writeFile(wb, filename);
+        showAlert('Bulletins annuels exportés avec succès', 'success');
+    }
+    
+    function getMention(moyenne) {
+        if (moyenne >= 16) return 'Très Bien';
+        if (moyenne >= 14) return 'Bien';
+        if (moyenne >= 12) return 'Assez Bien';
+        if (moyenne >= 10) return 'Passable';
+        return 'Insuffisant';
+    }
+    
+    // ==================== FONCTIONS UTILITAIRES ====================
+    
+    function closeMatiereModal() {
+        document.getElementById('matiereModal').classList.add('hidden');
+    }
+    
+    function closeConfirmModal() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        pendingAction = null;
+        pendingActionData = null;
+    }
+    
+    function confirmAction() {
+        if (pendingAction === 'deleteProf') {
+            const index = db.profs.findIndex(p => p.id == pendingActionData);
+            if (index !== -1) {
+                db.profs.splice(index, 1);
+                sync();
+                loadTeachersList();
+                showAlert('Enseignant supprimé', 'success');
+            }
+        } else if (pendingAction === 'deleteEleve') {
+            const { classe, matricule } = pendingActionData;
+            if (db.eleves[classe]) {
+                db.eleves[classe] = db.eleves[classe].filter(e => e.matricule !== matricule);
+                sync();
+                loadElevesList();
+                showAlert('Élève supprimé', 'success');
+            }
+        }
+        
+        closeConfirmModal();
+    }
+    
+    function loadStats() {
+        let html = `
+            <div class="grid-3">
+                <div class="stat-card">
+                    <h3>${Object.keys(db.eleves).length}</h3>
+                    <p>Classes actives</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${db.profs.length}</h3>
+                    <p>Enseignants</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${Object.keys(db.notes).length}</h3>
+                    <p>Évaluations saisies</p>
+                </div>
+            </div>
+            
+            <h4 style="margin-top: 30px;">Classes et effectifs</h4>
+            <table>
+                <tr>
+                    <th>Classe</th>
+                    <th>Nombre d'élèves</th>
+                    <th>Enseignants affectés</th>
+                    <th>Évaluations complétées</th>
+                </tr>`;
+        
+        for (let classe in db.eleves) {
+            const elevesCount = db.eleves[classe].length;
+            const profsCount = db.profs.filter(p => p.matieres && p.matieres.some(m => m.classe === classe)).length;
+            const evalsCount = Object.keys(db.notes).filter(k => k.startsWith(classe + '_')).length;
+            
+            html += `<tr>
+                <td>${classe}</td>
+                <td>${elevesCount}</td>
+                <td>${profsCount}</td>
+                <td>${evalsCount}</td>
+            </tr>`;
+        }
+        
+        html += `</table>`;
+        
+        document.getElementById('statsContent').innerHTML = html;
+    }
+    
+    function logout() {
+        if (confirm('Voulez-vous vous déconnecter ?')) {
+            session = null;
+            show('loginSection');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            showAlert('Déconnexion réussie', 'success');
+        }
+    }
+    
+    // ==================== INITIALISATION ====================
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialiser la base de données si vide
+        if (Object.keys(db.eleves).length === 0) {
+            db.eleves["6EME"] = [
+                {
+                    numero: 1,
+                    nom: "DJEUMENI Charly",
+                    dateNaissance: "15/08/2010",
+                    lieuNaissance: "Yaoundé",
+                    matricule: "2025-001",
+                    sexe: "M",
+                    statut: "Actif",
+                    adresseParent: "Quartier Briqueterie, Yaoundé",
+                    infos: ""
+                },
+                {
+                    numero: 2,
+                    nom: "KAMGA Marie",
+                    dateNaissance: "22/11/2009",
+                    lieuNaissance: "Douala",
+                    matricule: "2025-002",
+                    sexe: "F",
+                    statut: "Actif",
+                    adresseParent: "Bonabéri, Douala",
+                    infos: ""
+                }
+            ];
+            sync();
+        }
+        
+        updateStats();
+        updateClassSelects();
+        updateTeacherSelects();
+        
+        // Gestion de la touche Entrée pour la connexion
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
